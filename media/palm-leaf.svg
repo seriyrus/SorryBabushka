@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" fill="none">
+  <!-- Palm frond - stylized leaf -->
+  <path d="M60 190 
+    C 40 170, 15 140, 5 100
+    C 0 80, 10 60, 30 50
+    C 45 42, 60 40, 60 20
+    C 60 40, 75 42, 90 50
+    C 110 60, 120 80, 115 100
+    C 105 140, 80 170, 60 190 Z" 
+    fill="#1B5E4A" 
+    opacity="0.85"
+    filter="drop-shadow(0 4px 12px rgba(27,94,74,0.3))"/>
+  
+  <!-- Central vein -->
+  <path d="M60 190 C 58 150, 57 100, 60 20" 
+    stroke="#14493A" 
+    stroke-width="1.5" 
+    fill="none" 
+    opacity="0.6"/>
+  
+  <!-- Side veins -->
+  <path d="M45 160 C 35 130, 20 90, 12 60" 
+    stroke="#14493A" 
+    stroke-width="0.8" 
+    fill="none" 
+    opacity="0.4"/>
+  <path d="M75 160 C 85 130, 100 90, 108 60" 
+    stroke="#14493A" 
+    stroke-width="0.8" 
+    fill="none" 
+    opacity="0.4"/>
+  <path d="M40 130 C 30 100, 18 70, 12 45" 
+    stroke="#14493A" 
+    stroke-width="0.6" 
+    fill="none" 
+    opacity="0.3"/>
+  <path d="M80 130 C 90 100, 102 70, 108 45" 
+    stroke="#14493A" 
+    stroke-width="0.6" 
+    fill="none" 
+    opacity="0.3"/>
+</svg>

@@ -172,47 +172,91 @@
     });
 
     /* ==========================================================
-       GALLERY INFINITE SCROLL — дублирование для бесшовного цикла
+       GALLERY INFINITE SCROLL — настоящий бесконечный цикл
        ========================================================== */
     function setupGalleryInfiniteScroll() {
         const rows = document.querySelectorAll('.gallery__row');
+        const viewportWidth = window.innerWidth;
         
         rows.forEach(row => {
             const track = row.querySelector('.gallery__track');
             if (!track) return;
             
-            // Клонируем все изображения для бесшовного цикла
-            const images = Array.from(track.querySelectorAll('.gallery__row-img'));
-            const trackWidth = track.scrollWidth;
+            track.style.animationPlayState = 'running';
             
-            // Дублируем изображения столько раз, чтобы покрыть 2x ширину экрана
-            const screenWidth = window.innerWidth;
-            const clonesNeeded = Math.ceil((screenWidth * 2) / trackWidth) + 2;
+            // Оригинальные изображения (без aria-hidden)
+            const originals = Array.from(track.querySelectorAll('.gallery__row-img:not([aria-hidden])'));
+            if (originals.length === 0) return;
             
-            for (let i = 0; i < clonesNeeded; i++) {
-                images.forEach(img => {
-                    const clone = img.cloneNode(true);
-                    clone.setAttribute('aria-hidden', 'true');
-                    track.appendChild(clone);
-                });
+            // Вычисляем визуальную ширину одного цикла (с учётом margin-right: -12%)
+            // Берём первый оригинал, его offsetWidth включает margin
+            const firstImg = originals[0];
+            const imgStyle = getComputedStyle(firstImg);
+            const marginRight = parseFloat(imgStyle.marginRight) || 0;
+            const cycleWidth = firstImg.offsetWidth + marginRight; // реальная ширина одного элемента с маржином
+            const totalCycleWidth = cycleWidth * originals.length; // ширина всего оригинального набора
+            
+            // Клонируем, пока трек не станет >= 3× viewportWidth (гарантированно без дыр)
+            const hasClones = track.querySelector('.gallery__row-img[aria-hidden="true"]');
+            if (!hasClones) {
+                // Первый проход — создаём клоны
+                while (track.scrollWidth < viewportWidth * 3) {
+                    originals.forEach(img => {
+                        const clone = img.cloneNode(true);
+                        clone.setAttribute('aria-hidden', 'true');
+                        track.appendChild(clone);
+                    });
+                }
             }
             
-            // Настраиваем длительность анимации пропорционально ширине
-            const totalWidth = track.scrollWidth / 2; // Половина, так как дублировали
-            const duration = Math.max(20, totalWidth / 50); // ~50px/sec
+            // Настраиваем CSS-переменную для сдвига ровно на один цикл
+            // Используем transform: translateX(var(--cycle-width)) вместо процентов
+            track.style.setProperty('--cycle-width', `${totalCycleWidth}px`);
+            
+            // Длительность: скорость 80px/с (моб.) / 60px/с (десктоп)
+            const baseSpeed = viewportWidth < 768 ? 80 : 60;
+            const duration = Math.max(20, totalCycleWidth / baseSpeed);
             track.style.animationDuration = `${duration}s`;
         });
     }
 
-    // Запускаем после загрузки изображений
+    // Запуск после загрузки
     window.addEventListener('load', setupGalleryInfiniteScroll);
+    
+    // Ресайз: пересчитываем переменную и длительность, клоны не трогаем
+    let resizeTimeout;
     window.addEventListener('resize', () => {
-        // Пересчитываем при ресайзе
-        document.querySelectorAll('.gallery__track').forEach(track => {
-            track.style.animation = 'none';
-            track.offsetHeight; // Force reflow
-            setupGalleryInfiniteScroll();
-        });
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            const viewportWidth = window.innerWidth;
+            document.querySelectorAll('.gallery__track').forEach(track => {
+                const originals = Array.from(track.querySelectorAll('.gallery__row-img:not([aria-hidden])'));
+                if (originals.length === 0) return;
+                
+                const firstImg = originals[0];
+                const imgStyle = getComputedStyle(firstImg);
+                const marginRight = parseFloat(imgStyle.marginRight) || 0;
+                const cycleWidth = firstImg.offsetWidth + marginRight;
+                const totalCycleWidth = cycleWidth * originals.length;
+                
+                track.style.setProperty('--cycle-width', `${totalCycleWidth}px`);
+                
+                const baseSpeed = viewportWidth < 768 ? 80 : 60;
+                const duration = Math.max(20, totalCycleWidth / baseSpeed);
+                track.style.animationDuration = `${duration}s`;
+                
+                // Если трек стал узче 3× viewport — доклонируем
+                if (track.scrollWidth < viewportWidth * 3) {
+                    while (track.scrollWidth < viewportWidth * 3) {
+                        originals.forEach(img => {
+                            const clone = img.cloneNode(true);
+                            clone.setAttribute('aria-hidden', 'true');
+                            track.appendChild(clone);
+                        });
+                    }
+                }
+            });
+        }, 150);
     });
 
     /* ==========================================================

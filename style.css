@@ -770,6 +770,8 @@ address {
         88% 100%, /* Bottom-right: 15° angle */
         0 100%    /* Bottom-left */
     );
+    /* Overlap to close the visual gap between clipped edges */
+    margin-right: -12%;
     filter: drop-shadow(0 4px 16px rgba(27, 94, 74, 0.15));
     transition: transform 0.3s ease, filter 0.3s ease;
 }
@@ -792,11 +794,11 @@ address {
 
 @keyframes gallery-scroll-right {
     from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    to { transform: translateX(calc(var(--cycle-width, 0) * -1)); }
 }
 
 @keyframes gallery-scroll-left {
-    from { transform: translateX(-50%); }
+    from { transform: translateX(calc(var(--cycle-width, 0) * -1)); }
     to { transform: translateX(0); }
 }
 
@@ -1267,10 +1269,10 @@ address {
         transform: none;
     }
 
-    .hero__palm-track,
-    .gallery__track {
+    .hero__palm-track {
         animation: none !important;
     }
+    /* .gallery__track оставляем анимированной — декоративная бесконечная лента */
 
     .hero__bg,
     .hero__overlay,

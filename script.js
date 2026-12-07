@@ -172,91 +172,80 @@
     });
 
     /* ==========================================================
-       GALLERY INFINITE SCROLL — настоящий бесконечный цикл
+       GALLERY INFINITE SCROLL — бесшовные ленты от края до края
        ========================================================== */
-    function setupGalleryInfiniteScroll() {
-        const rows = document.querySelectorAll('.gallery__row');
-        const viewportWidth = window.innerWidth;
-        
-        rows.forEach(row => {
-            const track = row.querySelector('.gallery__track');
-            if (!track) return;
-            
-            track.style.animationPlayState = 'running';
-            
-            // Оригинальные изображения (без aria-hidden)
-            const originals = Array.from(track.querySelectorAll('.gallery__row-img:not([aria-hidden])'));
-            if (originals.length === 0) return;
-            
-            // Вычисляем визуальную ширину одного цикла (с учётом margin-right: -12%)
-            // Берём первый оригинал, его offsetWidth включает margin
-            const firstImg = originals[0];
-            const imgStyle = getComputedStyle(firstImg);
-            const marginRight = parseFloat(imgStyle.marginRight) || 0;
-            const cycleWidth = firstImg.offsetWidth + marginRight; // реальная ширина одного элемента с маржином
-            const totalCycleWidth = cycleWidth * originals.length; // ширина всего оригинального набора
-            
-            // Клонируем, пока трек не станет >= 3× viewportWidth (гарантированно без дыр)
-            const hasClones = track.querySelector('.gallery__row-img[aria-hidden="true"]');
-            if (!hasClones) {
-                // Первый проход — создаём клоны
-                while (track.scrollWidth < viewportWidth * 3) {
-                    originals.forEach(img => {
-                        const clone = img.cloneNode(true);
-                        clone.setAttribute('aria-hidden', 'true');
-                        track.appendChild(clone);
-                    });
-                }
+    const gallerySpeed = () => (window.innerWidth < 768 ? 70 : 55); // px/сек
+
+    function buildGalleryRow(row) {
+        const track = row.querySelector('.gallery__track');
+        if (!track) return;
+
+        // Базовый набор фото запоминаем один раз
+        if (!track.gallerySources) {
+            const set = track.querySelector('.gallery__set');
+            const imgs = Array.from((set || track).querySelectorAll('.gallery__row-img'));
+            track.gallerySources = imgs.map(img => ({
+                src: img.getAttribute('src'),
+                alt: img.getAttribute('alt') || ''
+            }));
+        }
+        const sources = track.gallerySources;
+        if (!sources.length) return;
+
+        // Раскладываем фото прямо в трек: соседние элементы идут вплотную
+        const addImages = (count) => {
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const { src, alt } = sources[i % sources.length];
+                const img = document.createElement('img');
+                img.className = 'gallery__row-img';
+                img.src = src;
+                img.alt = alt;
+                img.loading = 'lazy';
+                img.draggable = false;
+                frag.appendChild(img);
             }
-            
-            // Настраиваем CSS-переменную для сдвига ровно на один цикл
-            // Используем transform: translateX(var(--cycle-width)) вместо процентов
-            track.style.setProperty('--cycle-width', `${totalCycleWidth}px`);
-            
-            // Длительность: скорость 80px/с (моб.) / 60px/с (десктоп)
-            const baseSpeed = viewportWidth < 768 ? 80 : 60;
-            const duration = Math.max(20, totalCycleWidth / baseSpeed);
-            track.style.animationDuration = `${duration}s`;
-        });
+            track.appendChild(frag);
+        };
+
+        // Пробные фото, чтобы измерить шаг ленты (ширина фото минус нахлёст)
+        track.textContent = '';
+        addImages(sources.length);
+        const probe = track.querySelectorAll('.gallery__row-img');
+        const step = probe.length > 1
+            ? probe[1].getBoundingClientRect().left - probe[0].getBoundingClientRect().left
+            : (probe[0] ? probe[0].getBoundingClientRect().width : 0);
+        if (!step) return;
+
+        // Один цикл должен быть не уже экрана, иначе на стыке будет разрыв
+        const minCycle = window.innerWidth + step;
+        const groups = Math.max(1, Math.ceil(minCycle / (step * sources.length)));
+        const cycleImages = groups * sources.length;
+
+        // Ровно один цикл + его точная копия
+        track.textContent = '';
+        addImages(cycleImages);
+        addImages(cycleImages);
+
+        const cycle = cycleImages * step;
+        track.style.setProperty('--gallery-cycle', `${cycle}px`);
+        track.style.animationDuration = `${Math.max(12, cycle / gallerySpeed())}s`;
     }
 
-    // Запуск после загрузки
+    function setupGalleryInfiniteScroll() {
+        document.querySelectorAll('.gallery__row').forEach(buildGalleryRow);
+    }
+
+    // Сначала после загрузки страницы...
     window.addEventListener('load', setupGalleryInfiniteScroll);
-    
-    // Ресайз: пересчитываем переменную и длительность, клоны не трогаем
-    let resizeTimeout;
+    // ...и сразу, если скрипт подключён в конце body
+    if (document.readyState === 'complete') setupGalleryInfiniteScroll();
+
+    // Ресайз: пересобираем ленты (ширины фото зависят от брейкпоинта)
+    let galleryResizeTimeout;
     window.addEventListener('resize', () => {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => {
-            const viewportWidth = window.innerWidth;
-            document.querySelectorAll('.gallery__track').forEach(track => {
-                const originals = Array.from(track.querySelectorAll('.gallery__row-img:not([aria-hidden])'));
-                if (originals.length === 0) return;
-                
-                const firstImg = originals[0];
-                const imgStyle = getComputedStyle(firstImg);
-                const marginRight = parseFloat(imgStyle.marginRight) || 0;
-                const cycleWidth = firstImg.offsetWidth + marginRight;
-                const totalCycleWidth = cycleWidth * originals.length;
-                
-                track.style.setProperty('--cycle-width', `${totalCycleWidth}px`);
-                
-                const baseSpeed = viewportWidth < 768 ? 80 : 60;
-                const duration = Math.max(20, totalCycleWidth / baseSpeed);
-                track.style.animationDuration = `${duration}s`;
-                
-                // Если трек стал узче 3× viewport — доклонируем
-                if (track.scrollWidth < viewportWidth * 3) {
-                    while (track.scrollWidth < viewportWidth * 3) {
-                        originals.forEach(img => {
-                            const clone = img.cloneNode(true);
-                            clone.setAttribute('aria-hidden', 'true');
-                            track.appendChild(clone);
-                        });
-                    }
-                }
-            });
-        }, 150);
+        clearTimeout(galleryResizeTimeout);
+        galleryResizeTimeout = setTimeout(setupGalleryInfiniteScroll, 150);
     });
 
     /* ==========================================================

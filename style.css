@@ -714,92 +714,107 @@ address {
 }
 
 /* ==========================================================
-   GALLERY SECTION — Infinite scrolling rows
+   GALLERY SECTION — Бесконечные ленты во всю ширину экрана
    ========================================================== */
 .gallery {
+    /* Размер одного фото и горизонтальный вынос наклонной кромки
+       (12% ширины фото, как в исходном макете). Меняется в медиазапросах ниже. */
+    --gallery-w: 280px;
+    --gallery-h: 200px;
+    --gallery-slant: 34px;
+
     background-color: var(--color-white-diamond);
     overflow: hidden;
 }
 
+/* Ленты выходят за сетку контейнера и тянутся от края до края экрана */
 .gallery__rows {
     display: flex;
     flex-direction: column;
     gap: 20px;
     width: 100%;
+    margin-top: 40px;
 }
 
 .gallery__row {
     overflow: hidden;
     position: relative;
+    width: 100%;
 }
 
-.gallery__row--top {
-    /* Top row moves right */
+/* Верхний ряд — слева направо */
+.gallery__row--top .gallery__track {
+    animation: gallery-scroll-right 40s linear infinite;
 }
 
-.gallery__row--bottom {
-    /* Bottom row moves left */
+/* Нижний ряд — справа налево */
+.gallery__row--bottom .gallery__track {
+    animation: gallery-scroll-left 40s linear infinite;
 }
 
 .gallery__track {
     display: flex;
-    gap: 0;
+    align-items: center;
     width: max-content;
     will-change: transform;
-    animation: gallery-scroll-right 30s linear infinite;
+    /* Длительность и --gallery-cycle задаёт JS */
 }
 
-.gallery__row--bottom .gallery__track {
-    animation: gallery-scroll-left 30s linear infinite;
-}
-
-/* Pause on hover */
+/* Пауза при наведении */
 .gallery__row:hover .gallery__track {
     animation-play-state: paused;
 }
 
+/* Набор фото, который повторяется в ленте; второй такой же — его клон */
+.gallery__set {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
 .gallery__row-img {
-    flex-shrink: 0;
-    width: 280px;
-    height: 200px;
+    flex: 0 0 auto;
+    width: var(--gallery-w);
+    height: var(--gallery-h);
+    max-width: none;
     object-fit: cover;
-    /* 15-degree slanted edges on left and right */
+    user-select: none;
+    -webkit-user-drag: none;
+    /* Косые кромки + такой же отрицательный отступ,
+       чтобы соседние фото стыковались без зазоров */
     clip-path: polygon(
-        12% 0,    /* Top-left: 15° angle */
-        100% 0,   /* Top-right */
-        88% 100%, /* Bottom-right: 15° angle */
-        0 100%    /* Bottom-left */
+        var(--gallery-slant) 0,
+        100% 0,
+        calc(100% - var(--gallery-slant)) 100%,
+        0 100%
     );
-    /* Overlap to close the visual gap between clipped edges */
-    margin-right: -12%;
-    filter: drop-shadow(0 4px 16px rgba(27, 94, 74, 0.15));
-    transition: transform 0.3s ease, filter 0.3s ease;
+    margin-right: calc(var(--gallery-slant) * -1);
+    transition: filter 0.3s ease;
 }
 
 .gallery__row--bottom .gallery__row-img {
-    /* Mirror the slant for bottom row */
+    /* Зеркальный наклон для нижнего ряда */
     clip-path: polygon(
-        0 0,      /* Top-left */
-        88% 0,    /* Top-right: 15° angle */
-        100% 100%, /* Bottom-right */
-        12% 100%  /* Bottom-left: 15° angle */
+        0 0,
+        calc(100% - var(--gallery-slant)) 0,
+        100% 100%,
+        var(--gallery-slant) 100%
     );
 }
 
 .gallery__row-img:hover {
-    transform: scale(1.08);
-    filter: drop-shadow(0 8px 24px rgba(212, 67, 117, 0.3));
-    z-index: 10;
+    filter: saturate(1.2) brightness(1.05);
 }
 
+/* translate3d на ровно ширину одного сета: клон встаёт на место оригинала */
 @keyframes gallery-scroll-right {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(var(--cycle-width, 0) * -1)); }
+    from { transform: translate3d(calc(var(--gallery-cycle, 0px) * -1), 0, 0); }
+    to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes gallery-scroll-left {
-    from { transform: translateX(calc(var(--cycle-width, 0) * -1)); }
-    to { transform: translateX(0); }
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(calc(var(--gallery-cycle, 0px) * -1), 0, 0); }
 }
 
 /* ==========================================================
@@ -1343,9 +1358,10 @@ address {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .gallery__row-img {
-        width: 320px;
-        height: 220px;
+    .gallery {
+        --gallery-w: 320px;
+        --gallery-h: 220px;
+        --gallery-slant: 38px;
     }
 
     .products__grid {
@@ -1383,9 +1399,10 @@ address {
         grid-template-columns: repeat(4, 1fr);
     }
 
-    .gallery__row-img {
-        width: 380px;
-        height: 260px;
+    .gallery {
+        --gallery-w: 380px;
+        --gallery-h: 260px;
+        --gallery-slant: 46px;
     }
 
     .location {
@@ -1395,9 +1412,10 @@ address {
 
 /* Large desktop: от 1440px ---------- */
 @media (min-width: 1440px) {
-    .gallery__row-img {
-        width: 420px;
-        height: 300px;
+    .gallery {
+        --gallery-w: 420px;
+        --gallery-h: 300px;
+        --gallery-slant: 50px;
     }
 }
 

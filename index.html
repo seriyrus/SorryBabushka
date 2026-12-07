@@ -250,25 +250,24 @@
         <section class="gallery section" id="gallery">
             <div class="container">
                 <h2 class="section__title section__title--center reveal">Наш интерьер</h2>
-                <div class="gallery__rows" aria-hidden="true">
-                    <!-- Top row - moves right -->
-                    <div class="gallery__row gallery__row--top">
-                        <div class="gallery__track">
-                            <!-- Images will be duplicated via JS for infinite loop -->
-                            <img src="media/interier1.webp" alt="" loading="lazy" class="gallery__row-img">
-                            <img src="media/interier2.webp" alt="" loading="lazy" class="gallery__row-img">
-                            <img src="media/interier3.webp" alt="" loading="lazy" class="gallery__row-img">
+            </div>
+            <!-- Ленты вынесены из контейнера: занимают всю ширину экрана -->
+            <div class="gallery__rows" aria-hidden="true">
+                <!-- Верхний ряд — движется слева направо -->
+                <div class="gallery__row gallery__row--top">
+                    <div class="gallery__track">
+                        <!-- Набор фото; JS повторяет его и клонирует для бесшовного цикла -->
+                        <div class="gallery__set">
                             <img src="media/interier1.webp" alt="" loading="lazy" class="gallery__row-img">
                             <img src="media/interier2.webp" alt="" loading="lazy" class="gallery__row-img">
                             <img src="media/interier3.webp" alt="" loading="lazy" class="gallery__row-img">
                         </div>
                     </div>
-                    <!-- Bottom row - moves left -->
-                    <div class="gallery__row gallery__row--bottom">
-                        <div class="gallery__track">
-                            <img src="media/interier3.webp" alt="" loading="lazy" class="gallery__row-img">
-                            <img src="media/interier1.webp" alt="" loading="lazy" class="gallery__row-img">
-                            <img src="media/interier2.webp" alt="" loading="lazy" class="gallery__row-img">
+                </div>
+                <!-- Нижний ряд — движется справа налево -->
+                <div class="gallery__row gallery__row--bottom">
+                    <div class="gallery__track">
+                        <div class="gallery__set">
                             <img src="media/interier3.webp" alt="" loading="lazy" class="gallery__row-img">
                             <img src="media/interier1.webp" alt="" loading="lazy" class="gallery__row-img">
                             <img src="media/interier2.webp" alt="" loading="lazy" class="gallery__row-img">

@@ -9,11 +9,13 @@
     --color-jet-stream:     #B8D4E3;  /* акценты, вторичные элементы */
     --color-peony:          #D44375;  /* акцент для кнопок, hover-эффектов */
     --color-rainforest:     #1B5E4A;  /* основной текст, заголовки */
+    --color-palm:           #2F7D5F;  /* фон About — цвет листа пальмы */
     --color-wasabi:         #C4B76A;  /* дополнительные акценты, иконки */
     --color-fireball:       #E06B3A;  /* CTA-кнопки, важные элементы */
 
     /* Производные тона */
-    --color-jet-stream-20:  rgba(184, 212, 227, 0.2);
+    /* Непрозрачный эквивалент rgba(184, 212, 227, 0.2) поверх основного фона */
+    --color-jet-stream-soft: #E9EEED;
     --color-rainforest-dark: #14493A;
     --color-white:          #FFFFFF;
 
@@ -312,6 +314,24 @@ address {
     overflow: hidden;
 }
 
+/* Hero закреплён, About в нормальном потоке под ним */
+html.scroll-effects-on .hero {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+html.scroll-effects-on .about {
+    position: relative;
+    z-index: 0;
+}
+
+/* Лист-маска растёт поверх всего */
+html.scroll-effects-on .hero__leaf--bottom-left {
+    will-change: transform, opacity, clip-path;
+    z-index: 10;
+}
+
 /* Background image with parallax */
 .hero__bg {
     position: absolute;
@@ -348,8 +368,8 @@ address {
     to { opacity: 1; }
 }
 
-/* Palm leaves animation container */
-.hero__palms {
+/* Tropical palm leaves in the corners of the hero section */
+.hero__leaves {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -357,136 +377,70 @@ address {
     overflow: hidden;
 }
 
-.hero__palm-row {
+.hero__leaf {
     position: absolute;
-    left: 0;
-    right: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    pointer-events: none;
-}
-
-.hero__palm-row--top {
-    top: -10%;
-    transform-origin: top center;
-}
-
-.hero__palm-row--bottom {
-    bottom: -10%;
-    transform-origin: bottom center;
-}
-
-.hero__palm-track {
-    display: flex;
-    gap: 0;
-    will-change: transform;
-    animation: palm-shake 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.4s both,
-               palm-float 6s ease-in-out infinite 1.2s;
-}
-
-.hero__palm-row--bottom .hero__palm-track {
-    animation: palm-shake-reverse 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.4s both,
-               palm-float-reverse 6s ease-in-out infinite 1.2s;
-}
-
-.hero__palm-img {
-    width: 140px;
+    width: clamp(110px, 22vw, 300px);
     height: auto;
-    flex-shrink: 0;
+    transform: rotate(var(--leaf-rotate, 0deg));
     opacity: 0;
-    transform: translateX(-100px) rotate(-15deg) scale(0.8);
-    filter: drop-shadow(0 8px 24px rgba(27, 94, 74, 0.4));
-    animation: palm-enter 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) calc(0.4s + var(--delay, 0s)) forwards,
-               palm-sway 4s ease-in-out infinite calc(1.2s + var(--delay, 0s));
+    filter: drop-shadow(0 18px 32px rgba(20, 73, 58, 0.45));
+    will-change: transform, opacity;
+    animation: leaf-enter 1s cubic-bezier(0.22, 0.61, 0.36, 1) calc(0.75s + var(--leaf-delay, 0s)) forwards,
+               leaf-float 7s ease-in-out infinite calc(1.9s + var(--leaf-delay, 0s));
 }
 
-.hero__palm-row--bottom .hero__palm-img {
-    transform: translateX(100px) rotate(15deg) scale(0.8);
-    animation: palm-enter-reverse 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) calc(0.4s + var(--delay, 0s)) forwards,
-               palm-sway-reverse 4s ease-in-out infinite calc(1.2s + var(--delay, 0s));
+.hero__leaf--top-left {
+    top: -46px;
+    left: -56px;
+    --leaf-rotate: 135deg;
+    --leaf-delay: 0s;
 }
 
-/* Stagger delays for palm leaves */
-.hero__palm-img:nth-child(1) { --delay: 0s; }
-.hero__palm-img:nth-child(2) { --delay: 0.08s; }
-.hero__palm-img:nth-child(3) { --delay: 0.16s; }
-.hero__palm-img:nth-child(4) { --delay: 0.24s; }
-.hero__palm-img:nth-child(5) { --delay: 0.32s; }
-.hero__palm-img:nth-child(6) { --delay: 0.4s; }
-.hero__palm-img:nth-child(7) { --delay: 0.48s; }
-.hero__palm-img:nth-child(8) { --delay: 0.56s; }
-
-@keyframes palm-shake {
-    0% { transform: translateX(-50px) rotate(-5deg); }
-    20% { transform: translateX(20px) rotate(3deg); }
-    40% { transform: translateX(-15px) rotate(-2deg); }
-    60% { transform: translateX(10px) rotate(1deg); }
-    80% { transform: translateX(-5px) rotate(-0.5deg); }
-    100% { transform: translateX(0) rotate(0deg); }
+.hero__leaf--top-right {
+    top: -46px;
+    right: -56px;
+    --leaf-rotate: -135deg;
+    --leaf-delay: 0.12s;
 }
 
-@keyframes palm-shake-reverse {
-    0% { transform: translateX(50px) rotate(5deg); }
-    20% { transform: translateX(-20px) rotate(-3deg); }
-    40% { transform: translateX(15px) rotate(2deg); }
-    60% { transform: translateX(-10px) rotate(-1deg); }
-    80% { transform: translateX(5px) rotate(0.5deg); }
-    100% { transform: translateX(0) rotate(0deg); }
+.hero__leaf--bottom-left {
+    bottom: -46px;
+    left: -56px;
+    --leaf-rotate: 45deg;
+    --leaf-delay: 0.24s;
 }
 
-@keyframes palm-enter {
+.hero__leaf--bottom-right {
+    bottom: -46px;
+    right: -56px;
+    --leaf-rotate: -45deg;
+    --leaf-delay: 0.36s;
+}
+
+@keyframes leaf-enter {
     from {
         opacity: 0;
-        transform: translateX(-150px) rotate(-25deg) scale(0.7);
+        scale: 0.6;
     }
     to {
-        opacity: 1;
-        transform: translateX(0) rotate(0deg) scale(1);
+        opacity: 0.95;
+        scale: 1;
     }
 }
 
-@keyframes palm-enter-reverse {
-    from {
-        opacity: 0;
-        transform: translateX(150px) rotate(25deg) scale(0.7);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0) rotate(0deg) scale(1);
-    }
-}
-
-@keyframes palm-float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(-15px) rotate(1deg); }
-    50% { transform: translateY(5px) rotate(-0.5deg); }
-    75% { transform: translateY(-8px) rotate(0.5deg); }
-}
-
-@keyframes palm-float-reverse {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(15px) rotate(-1deg); }
-    50% { transform: translateY(-5px) rotate(0.5deg); }
-    75% { transform: translateY(8px) rotate(-0.5deg); }
-}
-
-@keyframes palm-sway {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(2deg); }
-}
-
-@keyframes palm-sway-reverse {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-2deg); }
+@keyframes leaf-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -14px; }
 }
 
 /* Parallax effect on scroll - handled by JS */
-.hero__palms.parallax-active .hero__palm-row--top {
-    transform: translateY(var(--parallax-y, 0));
+.hero__leaves.parallax-active .hero__leaf--top-left,
+.hero__leaves.parallax-active .hero__leaf--top-right {
+    transform: translateY(var(--parallax-y, 0)) rotate(var(--leaf-rotate));
 }
-.hero__palms.parallax-active .hero__palm-row--bottom {
-    transform: translateY(calc(var(--parallax-y, 0) * -0.5));
+.hero__leaves.parallax-active .hero__leaf--bottom-left,
+.hero__leaves.parallax-active .hero__leaf--bottom-right {
+    transform: translateY(calc(var(--parallax-y, 0) * -0.5)) rotate(var(--leaf-rotate));
 }
 
 /* Hero content */
@@ -537,7 +491,36 @@ address {
    ABOUT SECTION
    ========================================================== */
 .about {
-    background-color: var(--color-white-diamond);
+    background-color: var(--color-palm);
+}
+
+/* Слои анимации раскрытия About: сначала лист, затем «вода» */
+html.scroll-effects-on .about {
+    background-color: transparent;
+}
+
+html.scroll-effects-on .about::before,
+html.scroll-effects-on .about::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--color-palm);
+    pointer-events: none;
+    will-change: clip-path;
+}
+
+html.scroll-effects-on .about::before {
+    clip-path: var(--about-leaf-clip, polygon(0% 0%, 0% 0%, 0% 0%));
+}
+
+html.scroll-effects-on .about > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.about .section__title {
+    color: var(--color-white);
 }
 
 .about__grid {
@@ -549,7 +532,7 @@ address {
 .about__media {
     border-radius: var(--radius);
     overflow: hidden;
-    box-shadow: var(--shadow);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
 }
 
 .about__img {
@@ -565,7 +548,11 @@ address {
 
 .about__content p {
     margin-bottom: 16px;
-    color: var(--color-rainforest);
+    color: rgba(245, 245, 240, 0.88);
+}
+
+.about__content strong {
+    color: var(--color-white);
 }
 
 /* Иконки преимуществ */
@@ -587,8 +574,8 @@ address {
     flex-shrink: 0;
     width: 46px;
     height: 46px;
-    background-color: var(--color-jet-stream-20);
-    color: var(--color-wasabi);
+    background-color: rgba(245, 245, 240, 0.16);
+    color: var(--color-white-diamond);
     border-radius: 50%;
 }
 
@@ -672,7 +659,7 @@ address {
    MENU SECTION
    ========================================================== */
 .menu {
-    background-color: var(--color-jet-stream-20);
+    background-color: var(--color-jet-stream-soft);
 }
 
 .menu__grid {
@@ -821,7 +808,7 @@ address {
    PRODUCTS SECTION
    ========================================================== */
 .products {
-    background-color: var(--color-jet-stream-20);
+    background-color: var(--color-jet-stream-soft);
 }
 
 .products__grid {
@@ -1266,6 +1253,26 @@ address {
 .reveal-stagger:nth-child(7) { transition-delay: 600ms; }
 .reveal-stagger:nth-child(8) { transition-delay: 700ms; }
 
+/* Velocity Scroll — лёгкий наклон контента по инерции */
+@media (prefers-reduced-motion: no-preference) {
+    html.scroll-effects-on main > section:not(.hero) > .container:not(.reveal),
+    html.scroll-effects-on .gallery__rows,
+    html.scroll-effects-on .footer__grid,
+    html.scroll-effects-on .footer__bottom .container {
+        transform: skewY(var(--scroll-skew, 0deg));
+        will-change: transform;
+    }
+
+    /* Location-контент сам является .reveal — совмещаем его transform со skew */
+    html.scroll-effects-on .location__content.reveal {
+        transform: translateY(40px) skewY(var(--scroll-skew, 0deg));
+    }
+
+    html.scroll-effects-on .location__content.reveal--visible {
+        transform: skewY(var(--scroll-skew, 0deg));
+    }
+}
+
 /* Уважение к prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
     html {
@@ -1284,8 +1291,9 @@ address {
         transform: none;
     }
 
-    .hero__palm-track {
+    .hero__leaf {
         animation: none !important;
+        opacity: 0.95;
     }
     /* .gallery__track оставляем анимированной — декоративная бесконечная лента */
 
@@ -1341,8 +1349,8 @@ address {
         min-height: 100vh;
     }
 
-    .hero__palm-img {
-        width: 180px;
+    .hero__leaf {
+        width: 200px;
     }
 
     .about__grid {
@@ -1391,8 +1399,8 @@ address {
         font-size: clamp(44px, 4.6vw, 64px);
     }
 
-    .hero__palm-img {
-        width: 220px;
+    .hero__leaf {
+        width: 280px;
     }
 
     .menu__grid {
@@ -1433,7 +1441,7 @@ address {
         padding: calc(var(--header-height) + 16px) 0 32px;
     }
     
-    .hero__palm-img {
-        width: 100px;
+    .hero__leaf {
+        width: 110px;
     }
 }

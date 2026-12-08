@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" fill="none">
+  <defs>
+    <!-- One palm leaflet: base at 0,0, tip pointing right -->
+    <g id="palm-leaflet">
+      <path d="M0 0 C 24 -9, 60 -17, 96 -11 C 65 -2, 30 7, 0 0 Z"/>
+      <path d="M4 -1 C 32 -7, 64 -12, 90 -10"
+        fill="none" stroke="#6FD1A0" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+    </g>
+  </defs>
+
+  <!-- Stem -->
+  <path d="M110 260 C 108 252, 108 246, 110 240"
+    stroke="#256B4F" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Central rib -->
+  <path d="M110 244 C 109 200, 109 130, 110 10"
+    stroke="#256B4F" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Right side leaflets -->
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 228) rotate(-16) scale(0.5)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 210) rotate(-20) scale(0.68)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 190) rotate(-24) scale(0.82)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 169) rotate(-28) scale(0.93)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 148) rotate(-32) scale(1)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 127) rotate(-36) scale(1)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 106) rotate(-41) scale(0.92)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 86) rotate(-47) scale(0.8)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 68) rotate(-54) scale(0.66)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 52) rotate(-62) scale(0.51)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 38) rotate(-70) scale(0.37)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 26) rotate(-78) scale(0.25)"/>
+
+  <!-- Left side leaflets (mirrored) -->
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 228) scale(-1 1) rotate(-16) scale(0.5)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 210) scale(-1 1) rotate(-20) scale(0.68)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 190) scale(-1 1) rotate(-24) scale(0.82)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 169) scale(-1 1) rotate(-28) scale(0.93)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 148) scale(-1 1) rotate(-32) scale(1)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 127) scale(-1 1) rotate(-36) scale(1)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 106) scale(-1 1) rotate(-41) scale(0.92)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 86) scale(-1 1) rotate(-47) scale(0.8)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 68) scale(-1 1) rotate(-54) scale(0.66)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 52) scale(-1 1) rotate(-62) scale(0.51)"/>
+  <use href="#palm-leaflet" fill="#378A68" transform="translate(110 38) scale(-1 1) rotate(-70) scale(0.37)"/>
+  <use href="#palm-leaflet" fill="#2F7D5F" transform="translate(110 26) scale(-1 1) rotate(-78) scale(0.25)"/>
+
+  <!-- Tip -->
+  <path d="M110 28 C 108 20, 108 14, 110 6"
+    stroke="#2F7D5F" stroke-width="5" stroke-linecap="round"/>
+</svg>

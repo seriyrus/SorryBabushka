@@ -32,8 +32,18 @@
     <header class="header" id="header">
         <div class="header__inner container">
             <a href="#hero" class="header__logo" aria-label="Кофейня «Аромат» — на главную">
-                <svg class="header__logo-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.5c0 3 2.3 5.4 5.3 5.8C9.7 17.8 11 18.8 12.7 19v2h-3v2h8v-2h-3v-2c3.5-.5 6-3.5 6-7V5c0-1.1-.9-2-2.2-2zM6 5h10.5v5.5c0 2.5-2 4.5-4.5 4.5h-1.5C7.5 15 6 13 6 10.5V5z"/>
+                <svg class="header__logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <!-- Steam -->
+                    <path d="M9 2c-.55.55-.55 1.45 0 2M12 1.5c-.55.55-.55 1.45 0 2M15 2c-.55.55-.55 1.45 0 2"
+                        fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>
+                    <!-- Lid -->
+                    <rect x="4.6" y="3.9" width="14.8" height="2.6" rx="1.1" fill="currentColor"/>
+                    <!-- Paper cup body -->
+                    <path d="M5.3 6.7h13.4l-1.5 12.8a2.3 2.3 0 0 1-2.29 2.05H9.09a2.3 2.3 0 0 1-2.29-2.05L5.3 6.7Z"
+                        fill="currentColor"/>
+                    <!-- Cardboard sleeve -->
+                    <path d="M6.4 10.9h11.2l-.5 4H6.9l-.5-4Z"
+                        fill="#14493A" opacity="0.35"/>
                 </svg>
                 <span class="header__logo-title">Sorry babushka</span>
             </a>
@@ -62,34 +72,12 @@
              HERO SECTION
         =================================================================== -->
         <section class="hero" id="hero">
-            <!-- Palm leaves background animation -->
-            <div class="hero__palms" aria-hidden="true">
-                <!-- Top row - leaves entering from left -->
-                <div class="hero__palm-row hero__palm-row--top">
-                    <div class="hero__palm-track">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                    </div>
-                </div>
-                <!-- Bottom row - leaves entering from right -->
-                <div class="hero__palm-row hero__palm-row--bottom">
-                    <div class="hero__palm-track">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                        <img src="media/palm-leaf.svg" alt="" class="hero__palm-img" aria-hidden="true">
-                    </div>
-                </div>
+            <!-- Tropical palm leaves in the corners of the hero section -->
+            <div class="hero__leaves" aria-hidden="true">
+                <img src="media/tropical-palm-leaf.svg" alt="" class="hero__leaf hero__leaf--top-left" aria-hidden="true">
+                <img src="media/tropical-palm-leaf.svg" alt="" class="hero__leaf hero__leaf--top-right" aria-hidden="true">
+                <img src="media/tropical-palm-leaf.svg" alt="" class="hero__leaf hero__leaf--bottom-left" aria-hidden="true">
+                <img src="media/tropical-palm-leaf.svg" alt="" class="hero__leaf hero__leaf--bottom-right" aria-hidden="true">
             </div>
 
             <div class="hero__bg" aria-hidden="true"></div>
@@ -298,7 +286,7 @@
                             <span class="product-card__star" aria-hidden="true">★</span>
                         </div>
                         <p class="product-card__price">1 250 ₽</p>
-                        <button class="btn btn--secondary product-card__buy" type="button">Купить</button>
+                        <button class="btn btn--secondary product-card__buy" type="button">Забронировать</button>
                     </article>
 
                     <article class="product-card reveal">
@@ -314,7 +302,7 @@
                             <span class="product-card__star product-card__star--dim" aria-hidden="true">★</span>
                         </div>
                         <p class="product-card__price">1 100 ₽</p>
-                        <button class="btn btn--secondary product-card__buy" type="button">Купить</button>
+                        <button class="btn btn--secondary product-card__buy" type="button">Забронировать</button>
                     </article>
 
                     <article class="product-card reveal">
@@ -330,7 +318,7 @@
                             <span class="product-card__star" aria-hidden="true">★</span>
                         </div>
                         <p class="product-card__price">950 ₽</p>
-                        <button class="btn btn--secondary product-card__buy" type="button">Купить</button>
+                        <button class="btn btn--secondary product-card__buy" type="button">Забронировать</button>
                     </article>
 
                 </div>
@@ -399,7 +387,7 @@
         </div>
         <div class="footer__bottom">
             <div class="container">
-                <p>© 2026 Кофейня Sorry babushka. Все права защищены.</p>
+                <p>Все исходники взяты из открытых источников. Все совпадения случайны! КОНЦЕПТ</p>
             </div>
         </div>
     </footer>
@@ -414,7 +402,7 @@
         <div class="modal__backdrop" data-modal-close></div>
         <div class="modal__window">
             <button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно">✕</button>
-            <h2 class="modal__title" id="modal-title">Забронировать столик</h2>
+            <h2 class="modal__title" id="modal-title">Забронировать</h2>
             <p class="modal__text">Оставьте контакты — мы перезвоним в течение 15 минут.</p>
             <form class="form" id="contact-form" novalidate>
                 <label class="form__label">

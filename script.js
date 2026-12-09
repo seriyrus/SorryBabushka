@@ -560,12 +560,12 @@
             growLeaf.style.transform = `rotate(45deg) scale(${scale})`;
             growLeaf.style.opacity = smoothstep(progress / 0.02).toFixed(3);
 
-            // ===== ЭТАП 2 (0.72–0.95): фон становится зелёным =====
+            // ===== ЭТАП 2 (0.72–0.9): фон становится зелёным =====
             // Между этапами (0.55–0.72) лист уже вырос и стоит на месте —
             // это пауза, чтобы этапы читались последовательно, а не сливались.
             // Зелёный слой проявляется ПОВЕРХ листа и к концу полностью
             // перекрывает его — остаётся ровный зелёный фон.
-            const green = smoothstep((progress - 0.72) / 0.23);
+            const green = smoothstep((progress - 0.72) / 0.18);
             if (green > 0.001) {
                 overlay.style.display = 'block';
                 overlay.style.clipPath = 'none';
@@ -575,8 +575,13 @@
                 overlay.style.opacity = '0';
             }
 
-            // Пока идут этапы 1–2, About не показываем.
-            if (aboutGrid) aboutGrid.style.opacity = '0';
+            // ===== ЭТАП 3 (0.9–1): проявляется About =====
+            // Фон уже ровный зелёный; контент About лежит выше зелёного
+            // слоя и плавно проявляется на нём. Фон About того же цвета,
+            // поэтому после снятия слоя перехода не видно.
+            if (aboutGrid) {
+                aboutGrid.style.opacity = smoothstep((progress - 0.9) / 0.1).toFixed(3);
+            }
         }
 
         function requestReveal() {

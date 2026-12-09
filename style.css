@@ -330,6 +330,13 @@ html.scroll-effects-on .about > .container {
     z-index: 85;
 }
 
+/* Фоны остальных секций должны лежать поверх закреплённого Hero,
+   иначе сквозь них просвечивает его фоновое фото. */
+html.scroll-effects-on main > section:not(.hero),
+html.scroll-effects-on footer {
+    position: relative;
+}
+
 /* Background image with parallax */
 .hero__bg {
     position: absolute;

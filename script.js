@@ -407,27 +407,61 @@
         const heroLeaf = document.querySelector('.hero__leaf--bottom-left');
         const headerHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 70;
 
-        // Строим полигон листа пальмы (те же точки, что и в SVG примерно)
-        function buildLeafPolygon() {
-            // Приближённая форма листа пальмы как полигон
-            // Лист смотрит вверх-вправо (45°), черешок в левом нижнем углу
-            const points = [
-                // Кончик листа (верх)
-                [0.5, 0.02],
-                // Правая кромка - зубчики
-                [0.62, 0.15], [0.55, 0.22], [0.68, 0.3], [0.58, 0.38], [0.7, 0.45], [0.6, 0.52], [0.72, 0.58], [0.62, 0.65], [0.7, 0.72], [0.6, 0.78], [0.65, 0.85],
-                // Основание/черешок (левый нижний)
-                [0.35, 0.95], [0.25, 0.98], [0.15, 0.95],
-                // Левая кромка - зубчики (симметрично)
-                [0.3, 0.85], [0.38, 0.78], [0.28, 0.72], [0.38, 0.65], [0.3, 0.58], [0.42, 0.52], [0.32, 0.45], [0.44, 0.38], [0.34, 0.3], [0.47, 0.22], [0.4, 0.15],
-                // Замыкаем в кончик
-                [0.5, 0.02]
-            ];
-            return points;
+        // Лист-занавес поверх страницы: растёт из нижнего левого листа Hero.
+        const overlay = document.createElement('div');
+        overlay.className = 'leaf-reveal';
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(overlay);
+
+        // Силуэт листа пальмы (нормализованный, центр в 0,0), повёрнут на 45°.
+        function buildLeaf() {
+            const segments = 16;
+            const maxWidth = 0.4;
+            const points = [];
+
+            // Правая кромка: от кончика к черешку
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const width = maxWidth * Math.sin(Math.PI * Math.pow(t, 0.82));
+                const notch = i % 2 === 0 ? 1 : 0.9;
+                points.push([0.5 + width * notch, t]);
+            }
+            // Левая кромка: от черешка обратно к кончику
+            for (let i = segments - 1; i >= 0; i--) {
+                const t = i / segments;
+                const width = maxWidth * Math.sin(Math.PI * Math.pow(t, 0.82));
+                const notch = i % 2 === 0 ? 1 : 0.9;
+                points.push([0.5 - width * notch, t]);
+            }
+
+            // Поворот на 45°, как у листа в левом нижнем углу Hero.
+            const angle = (45 * Math.PI) / 180;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const rotated = points.map(([x, y]) => {
+                const dx = x - 0.5;
+                const dy = y - 0.5;
+                return [
+                    0.5 + dx * cos - dy * sin,
+                    0.5 + dx * sin + dy * cos
+                ];
+            });
+
+            // Центрируем силуэт, чтобы лист рос во все стороны от своего центра.
+            const stem = rotated[segments];
+            const anchored = rotated.map(([x, y]) => [x - stem[0], y - stem[1]]);
+            const xs = anchored.map(([x]) => x);
+            const ys = anchored.map(([, y]) => y);
+            const span = Math.max(...xs, ...ys) || 1;
+            const normalized = anchored.map(([x, y]) => [x / span, y / span]);
+            const count = normalized.length;
+            const centerX = normalized.reduce((sum, [x]) => sum + x, 0) / count;
+            const centerY = normalized.reduce((sum, [, y]) => sum + y, 0) / count;
+
+            return normalized.map(([x, y]) => [x - centerX, y - centerY]);
         }
 
-        const LEAF_POLYGON = buildLeafPolygon();
-
+        const LEAF_POINTS = buildLeaf();
         let revealTicking = false;
 
         function documentTop(el) {
@@ -445,96 +479,75 @@
             return t * t * (3 - 2 * t);
         }
 
+        function hideOverlay() {
+            overlay.style.display = 'none';
+            overlay.style.opacity = '0';
+            overlay.style.clipPath = 'polygon(0% 0%, 0% 0%, 0% 0%)';
+            if (aboutGrid) aboutGrid.style.opacity = '1';
+        }
+
         function renderReveal() {
+            revealTicking = false;
+
             if (!motionAllowed) {
                 document.documentElement.classList.remove('scroll-effects-on');
-                if (heroLeaf) {
-                    heroLeaf.style.transform = '';
-                }
-                about.style.clipPath = '';
-                if (aboutGrid) aboutGrid.style.opacity = '1';
-                revealTicking = false;
+                hideOverlay();
                 return;
             }
 
-            const heroRect = hero.getBoundingClientRect();
-            const aboutRect = about.getBoundingClientRect();
-            const vh = window.innerHeight;
-
-            // Прогресс: 0 когда About только касается низа viewport, 1 когда About под шапкой
-            const startScroll = documentTop(about) - vh;
-            const endScroll = documentTop(about) - headerHeight;
-            const scrollRange = Math.max(1, endScroll - startScroll);
-            const raw = Math.max(0, Math.min(1, (window.scrollY - startScroll) / scrollRange));
+            const endScroll = Math.max(1, documentTop(about) - headerHeight);
+            const raw = Math.max(0, Math.min(1, window.scrollY / endScroll));
             const progress = smoothstep(raw);
 
-            // Класс scroll-effects-on добавляем ТОЛЬКО когда начался скролл
-            if (window.scrollY > 0) {
-                document.documentElement.classList.add('scroll-effects-on');
-            } else {
-                document.documentElement.classList.remove('scroll-effects-on');
-            }
+            // Hero закрепляем только после начала скролла — при загрузке раскладка обычная.
+            document.documentElement.classList.toggle('scroll-effects-on', window.scrollY > 0);
 
-            if (progress >= 0.999) {
-                if (heroLeaf) heroLeaf.style.transform = '';
-                about.style.clipPath = '';
-                if (aboutGrid) aboutGrid.style.opacity = '1';
-                revealTicking = false;
+            if (window.scrollY <= 0 || progress >= 0.999) {
+                hideOverlay();
                 return;
             }
 
             if (!heroLeaf) {
-                revealTicking = false;
+                hideOverlay();
                 return;
             }
 
-            // Позиция листа относительно viewport (он в sticky hero, поэтому фиксирована)
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
             const leafRect = heroLeaf.getBoundingClientRect();
-            const leafCenterX = leafRect.left + leafRect.width / 2;
-            const leafCenterY = leafRect.top + leafRect.height / 2;
+            const cx = leafRect.left + leafRect.width / 2;
+            const cy = leafRect.top + leafRect.height / 2;
+            const size = Math.max(leafRect.width, leafRect.height);
 
-            // Позиция About относительно viewport
-            const aboutRect = about.getBoundingClientRect();
+            // Насколько увеличить лист, чтобы он накрыл экран из своей точки.
+            const maxDist = Math.max(
+                Math.hypot(cx, cy),
+                Math.hypot(vw - cx, cy),
+                Math.hypot(cx, vh - cy),
+                Math.hypot(vw - cx, vh - cy)
+            );
+            const coverScale = maxDist / Math.max(1, size * 0.5);
+            const scale = 1 + (coverScale - 1) * smoothstep(progress / 0.9);
 
-            // Масштаб: от 1 до покрытия всего viewport
-            const maxDim = Math.hypot(vh, window.innerWidth) * 1.5;
-            const baseSize = Math.max(leafRect.width, leafRect.height);
-            const scale = 1 + (maxDim / baseSize) * progress;
-
-            // 1. Визуально увеличиваем сам SVG-лист (position: fixed чтобы не уезжал)
-            heroLeaf.style.position = 'fixed';
-            heroLeaf.style.left = `${leafRect.left}px`;
-            heroLeaf.style.top = `${leafRect.top}px`;
-            heroLeaf.style.transformOrigin = 'center center';
-            heroLeaf.style.transform = `rotate(45deg) scale(${scale})`;
-            heroLeaf.style.opacity = '1';
-            heroLeaf.style.zIndex = '10';
-            heroLeaf.style.width = `${leafRect.width}px`;
-            heroLeaf.style.height = 'auto';
-
-            // 2. Clip-path для About — полигон в координатах About (проценты от ширины/высоты About)
-            const aboutW = aboutRect.width;
-            const aboutH = aboutRect.height;
-            // Центр листа в координатах About
-            const centerX = leafCenterX - aboutRect.left;
-            const centerY = leafCenterY - aboutRect.top;
-
-            const clipPoints = LEAF_POLYGON.map(([nx, ny]) => {
-                // nx, ny в диапазоне ~0-1, центр в 0.5, 0.5
-                // Масштабируем от центра листа
-                const x = centerX + (nx - 0.5) * baseSize * scale * 1.3;
-                const y = centerY + (ny - 0.5) * baseSize * scale * 1.3;
-                return `${((x / aboutW) * 100).toFixed(2)}% ${((y / aboutH) * 100).toFixed(2)}%`;
+            const points = LEAF_POINTS.map(([nx, ny]) => {
+                const x = cx + nx * size * scale;
+                const y = cy + ny * size * scale;
+                return `${((x / vw) * 100).toFixed(2)}% ${((y / vh) * 100).toFixed(2)}%`;
             });
-            about.style.clipPath = `polygon(${clipPoints.join(', ')})`;
 
-            // 3. Контент проявляется
+            overlay.style.display = 'block';
+            overlay.style.clipPath = `polygon(${points.join(', ')})`;
+
+            // Быстро проявляем лист в начале, чтобы не было рывка при старте.
+            const fadeIn = smoothstep(progress / 0.05);
+            overlay.style.opacity = fadeIn.toFixed(3);
+
             if (aboutGrid) {
-                const content = smoothstep((progress - 0.5) / 0.4);
+                // Контент лежит выше листа-занавеса, поэтому проявляем его
+                // по мере роста листа, а не после полного закрытия экрана.
+                const content = smoothstep((progress - 0.35) / 0.35);
                 aboutGrid.style.opacity = content.toFixed(3);
             }
-
-            revealTicking = false;
         }
 
         function requestReveal() {
@@ -780,16 +793,13 @@
 
             const about = document.getElementById('about');
             if (about) {
-                about.style.clipPath = '';
-                about.style.removeProperty('--about-leaf-clip');
-                about.style.removeProperty('--about-water-clip');
                 const grid = about.querySelector('.about__grid');
                 if (grid) grid.style.opacity = '1';
             }
-        } else {
-            // Снова включаем эффекты и пересчитываем маску
-            if (requestAboutReveal) requestAboutReveal();
         }
+
+        // Пересчитываем/скрываем лист-занавес в обоих состояниях
+        if (requestAboutReveal) requestAboutReveal();
     }
     
     reducedMotionQuery.addEventListener('change', handleReducedMotionChange);

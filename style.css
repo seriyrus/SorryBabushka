@@ -314,22 +314,20 @@ address {
     overflow: hidden;
 }
 
-/* Hero закреплён, About в нормальном потоке под ним */
+/* Hero закреплён, About в нормальном потоке под ним (без перекрытия) */
 html.scroll-effects-on .hero {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 0;
 }
 
 html.scroll-effects-on .about {
     position: relative;
-    z-index: 0;
 }
 
-/* Лист-маска растёт поверх всего */
-html.scroll-effects-on .hero__leaf--bottom-left {
-    will-change: transform, opacity, clip-path;
-    z-index: 10;
+html.scroll-effects-on .about > .container {
+    position: relative;
+    z-index: 85;
 }
 
 /* Background image with parallax */
@@ -494,29 +492,18 @@ html.scroll-effects-on .hero__leaf--bottom-left {
     background-color: var(--color-palm);
 }
 
-/* Слои анимации раскрытия About: сначала лист, затем «вода» */
-html.scroll-effects-on .about {
-    background-color: transparent;
-}
-
-html.scroll-effects-on .about::before,
-html.scroll-effects-on .about::after {
-    content: '';
-    position: absolute;
+/* Лист-занавес: растёт из нижнего левого листа Hero и закрывает экран,
+   после чего плавно растворяется и открывает About. */
+.leaf-reveal {
+    position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: 80;
+    display: none;
     background-color: var(--color-palm);
     pointer-events: none;
-    will-change: clip-path;
-}
-
-html.scroll-effects-on .about::before {
-    clip-path: var(--about-leaf-clip, polygon(0% 0%, 0% 0%, 0% 0%));
-}
-
-html.scroll-effects-on .about > .container {
-    position: relative;
-    z-index: 1;
+    opacity: 0;
+    clip-path: polygon(0% 0%, 0% 0%, 0% 0%);
+    will-change: clip-path, opacity;
 }
 
 .about .section__title {

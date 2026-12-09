@@ -547,8 +547,8 @@
             );
             const coverScale = (maxDist / Math.max(1, size * 0.5)) * 1.6;
 
-            // ===== ЭТАП 1 (0–0.7): лист вырастает на весь экран =====
-            const scale = 1 + (coverScale - 1) * smoothstep(progress / 0.7);
+            // ===== ЭТАП 1 (0–0.55): лист вырастает на весь экран =====
+            const scale = 1 + (coverScale - 1) * smoothstep(progress / 0.55);
 
             const w = heroLeaf.offsetWidth || leafRect.width;
             const h = heroLeaf.offsetHeight || leafRect.height;
@@ -560,11 +560,12 @@
             growLeaf.style.transform = `rotate(45deg) scale(${scale})`;
             growLeaf.style.opacity = smoothstep(progress / 0.02).toFixed(3);
 
-            // ===== ЭТАП 2 (0.7–0.95): фон становится зелёным =====
-            // Зелёный слой лежит ПОД листом и заполняет просветы между
-            // его перьями — экран целиком становится зелёным, а лист
-            // остаётся видимым сверху как фактура.
-            const green = smoothstep((progress - 0.7) / 0.25);
+            // ===== ЭТАП 2 (0.72–0.95): фон становится зелёным =====
+            // Между этапами (0.55–0.72) лист уже вырос и стоит на месте —
+            // это пауза, чтобы этапы читались последовательно, а не сливались.
+            // Зелёный слой проявляется ПОВЕРХ листа и к концу полностью
+            // перекрывает его — остаётся ровный зелёный фон.
+            const green = smoothstep((progress - 0.72) / 0.23);
             if (green > 0.001) {
                 overlay.style.display = 'block';
                 overlay.style.clipPath = 'none';

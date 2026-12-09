@@ -384,7 +384,7 @@ html.scroll-effects-on footer {
 
 .hero__leaf {
     position: absolute;
-    width: clamp(110px, 22vw, 300px);
+    width: clamp(130px, 26vw, 350px);
     height: auto;
     transform: rotate(var(--leaf-rotate, 0deg));
     opacity: 0;
@@ -395,29 +395,29 @@ html.scroll-effects-on footer {
 }
 
 .hero__leaf--top-left {
-    top: -46px;
-    left: -56px;
+    top: -54px;
+    left: -64px;
     --leaf-rotate: 135deg;
     --leaf-delay: 0s;
 }
 
 .hero__leaf--top-right {
-    top: -46px;
-    right: -56px;
+    top: -54px;
+    right: -64px;
     --leaf-rotate: -135deg;
     --leaf-delay: 0.12s;
 }
 
 .hero__leaf--bottom-left {
-    bottom: -46px;
-    left: -56px;
+    bottom: -54px;
+    left: -64px;
     --leaf-rotate: 45deg;
     --leaf-delay: 0.24s;
 }
 
 .hero__leaf--bottom-right {
-    bottom: -46px;
-    right: -56px;
+    bottom: -54px;
+    right: -64px;
     --leaf-rotate: -45deg;
     --leaf-delay: 0.36s;
 }
@@ -511,6 +511,17 @@ html.scroll-effects-on footer {
     opacity: 0;
     clip-path: polygon(0% 0%, 0% 0%, 0% 0%);
     will-change: clip-path, opacity;
+}
+
+/* Настоящий нижний левый лист, который увеличивается поверх занавеса */
+.leaf-grow {
+    position: fixed;
+    z-index: 81;
+    display: none;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: center center;
+    will-change: transform, opacity;
 }
 
 .about .section__title {

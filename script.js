@@ -413,6 +413,17 @@
         overlay.setAttribute('aria-hidden', 'true');
         document.body.appendChild(overlay);
 
+        // Копия настоящего нижнего левого листа — именно она увеличивается
+        // на весь экран в начале анимации, а затем растворяется в занавесе.
+        const growLeaf = heroLeaf ? document.createElement('img') : null;
+        if (growLeaf) {
+            growLeaf.className = 'leaf-grow';
+            growLeaf.src = heroLeaf.currentSrc || heroLeaf.src;
+            growLeaf.alt = '';
+            growLeaf.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(growLeaf);
+        }
+
         // Силуэт листа пальмы (нормализованный, центр в 0,0), повёрнут на 45°.
         function buildLeaf() {
             const segments = 16;
@@ -483,6 +494,10 @@
             overlay.style.display = 'none';
             overlay.style.opacity = '0';
             overlay.style.clipPath = 'polygon(0% 0%, 0% 0%, 0% 0%)';
+            if (growLeaf) {
+                growLeaf.style.display = 'none';
+                growLeaf.style.opacity = '0';
+            }
             if (aboutGrid) aboutGrid.style.opacity = '1';
         }
 
@@ -526,8 +541,11 @@
                 Math.hypot(cx, vh - cy),
                 Math.hypot(vw - cx, vh - cy)
             );
-            const coverScale = maxDist / Math.max(1, size * 0.5);
-            const scale = 1 + (coverScale - 1) * smoothstep(progress / 0.9);
+            // Чуть больше запаса, чтобы силуэт листа гарантированно закрыл экран.
+            const coverScale = (maxDist / Math.max(1, size * 0.5)) * 1.15;
+            // Сначала лист вырастает на весь экран (к progress ≈ 0.8),
+            // и только потом проявляется About.
+            const scale = 1 + (coverScale - 1) * smoothstep(progress / 0.8);
 
             const points = LEAF_POINTS.map(([nx, ny]) => {
                 const x = cx + nx * size * scale;
@@ -539,13 +557,27 @@
             overlay.style.clipPath = `polygon(${points.join(', ')})`;
 
             // Быстро проявляем лист в начале, чтобы не было рывка при старте.
-            const fadeIn = smoothstep(progress / 0.05);
+            const fadeIn = smoothstep(progress / 0.03);
             overlay.style.opacity = fadeIn.toFixed(3);
 
+            // Настоящий лист растёт из своего угла и растворяется,
+            // когда плоский зелёный силуэт уже закрыл экран.
+            if (growLeaf) {
+                const w = heroLeaf.offsetWidth || leafRect.width;
+                const h = heroLeaf.offsetHeight || leafRect.height;
+                growLeaf.style.display = 'block';
+                growLeaf.style.width = `${w}px`;
+                growLeaf.style.height = `${h}px`;
+                growLeaf.style.left = `${cx - w / 2}px`;
+                growLeaf.style.top = `${cy - h / 2}px`;
+                growLeaf.style.transform = `rotate(45deg) scale(${scale})`;
+                const growFade = 1 - smoothstep((progress - 0.7) / 0.15);
+                growLeaf.style.opacity = Math.min(fadeIn, growFade).toFixed(3);
+            }
+
             if (aboutGrid) {
-                // Контент лежит выше листа-занавеса, поэтому проявляем его
-                // по мере роста листа, а не после полного закрытия экрана.
-                const content = smoothstep((progress - 0.35) / 0.35);
+                // About проявляется только после того, как лист закрыл экран.
+                const content = smoothstep((progress - 0.8) / 0.18);
                 aboutGrid.style.opacity = content.toFixed(3);
             }
         }

@@ -545,7 +545,7 @@
                 Math.hypot(cx, vh - cy),
                 Math.hypot(vw - cx, vh - cy)
             );
-            const coverScale = (maxDist / Math.max(1, size * 0.5)) * 1.8;
+            const coverScale = (maxDist / Math.max(1, size * 0.5)) * 1.6;
             const scale = 1 + (coverScale - 1) * progress;
 
             const w = heroLeaf.offsetWidth || leafRect.width;

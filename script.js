@@ -552,14 +552,16 @@
 
             // Плавное появление клона в начале, чтобы не было рывка.
             const appear = smoothstep(progress / 0.02);
-            // ===== ЭТАП 2б (0.76–0.9): лист плавно истаивает =====
+            // ===== ЭТАП 2б (0.74–0.86): лист плавно истаивает =====
             // Зелёный фон к этому моменту уже полностью под листом,
             // поэтому лист мягко растворяется, оставляя ровный зелёный экран.
-            const leafFade = 1 - smoothstep((progress - 0.76) / 0.14);
+            const leafFade = 1 - smoothstep((progress - 0.74) / 0.12);
 
             const w = heroLeaf.offsetWidth || leafRect.width;
             const h = heroLeaf.offsetHeight || leafRect.height;
-            growLeaf.style.display = 'block';
+            // Когда лист полностью растворился — убираем его из отрисовки,
+            // чтобы он не мог «зависнуть» поверх фона.
+            growLeaf.style.display = leafFade > 0.001 ? 'block' : 'none';
             growLeaf.style.width = `${w}px`;
             growLeaf.style.height = `${h}px`;
             growLeaf.style.left = `${cx - w / 2}px`;
@@ -567,12 +569,12 @@
             growLeaf.style.transform = `rotate(45deg) scale(${scale})`;
             growLeaf.style.opacity = Math.min(appear, leafFade).toFixed(3);
 
-            // ===== ЭТАП 2 (0.6–0.78): фон становится зелёным =====
-            // Между этапами (0.55–0.6) лист уже вырос и стоит на месте —
+            // ===== ЭТАП 2 (0.58–0.72): фон становится зелёным =====
+            // Между этапами (0.55–0.58) лист уже вырос и стоит на месте —
             // это пауза, чтобы этапы читались последовательно.
             // Зелёный слой лежит ПОД листом и заполняет просветы между
             // его перьями, пока сам лист ещё полностью виден.
-            const green = smoothstep((progress - 0.6) / 0.18);
+            const green = smoothstep((progress - 0.58) / 0.14);
             if (green > 0.001) {
                 overlay.style.display = 'block';
                 overlay.style.clipPath = 'none';

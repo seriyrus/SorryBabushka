@@ -517,12 +517,16 @@
             // Hero закрепляем только после начала скролла — при загрузке раскладка обычная.
             document.documentElement.classList.toggle('scroll-effects-on', window.scrollY > 0);
 
-            if (window.scrollY <= 0 || progress >= 0.999) {
+            // ===== ЭТАП 1: лист увеличивается на весь экран =====
+            // Этап 2 (зелёный фон) и этап 3 (переход к About) пока НЕ реализованы.
+            // +80px — чтобы после примагничивания ровно на endScroll лист
+            // не пропадал из-за погрешности округления.
+            if (window.scrollY <= 0 || window.scrollY > endScroll + 80) {
                 hideOverlay();
                 return;
             }
 
-            if (!heroLeaf) {
+            if (!heroLeaf || !growLeaf) {
                 hideOverlay();
                 return;
             }
@@ -534,52 +538,28 @@
             const cy = leafRect.top + leafRect.height / 2;
             const size = Math.max(leafRect.width, leafRect.height);
 
-            // Насколько увеличить лист, чтобы он накрыл экран из своей точки.
+            // Насколько увеличить лист, чтобы его габарит накрыл весь экран.
             const maxDist = Math.max(
                 Math.hypot(cx, cy),
                 Math.hypot(vw - cx, cy),
                 Math.hypot(cx, vh - cy),
                 Math.hypot(vw - cx, vh - cy)
             );
-            // Чуть больше запаса, чтобы силуэт листа гарантированно закрыл экран.
-            const coverScale = (maxDist / Math.max(1, size * 0.5)) * 1.15;
-            // Сначала лист вырастает на весь экран (к progress ≈ 0.8),
-            // и только потом проявляется About.
-            const scale = 1 + (coverScale - 1) * smoothstep(progress / 0.8);
+            const coverScale = (maxDist / Math.max(1, size * 0.5)) * 1.8;
+            const scale = 1 + (coverScale - 1) * progress;
 
-            const points = LEAF_POINTS.map(([nx, ny]) => {
-                const x = cx + nx * size * scale;
-                const y = cy + ny * size * scale;
-                return `${((x / vw) * 100).toFixed(2)}% ${((y / vh) * 100).toFixed(2)}%`;
-            });
+            const w = heroLeaf.offsetWidth || leafRect.width;
+            const h = heroLeaf.offsetHeight || leafRect.height;
+            growLeaf.style.display = 'block';
+            growLeaf.style.width = `${w}px`;
+            growLeaf.style.height = `${h}px`;
+            growLeaf.style.left = `${cx - w / 2}px`;
+            growLeaf.style.top = `${cy - h / 2}px`;
+            growLeaf.style.transform = `rotate(45deg) scale(${scale})`;
+            growLeaf.style.opacity = smoothstep(progress / 0.02).toFixed(3);
 
-            overlay.style.display = 'block';
-            overlay.style.clipPath = `polygon(${points.join(', ')})`;
-
-            // Быстро проявляем лист в начале, чтобы не было рывка при старте.
-            const fadeIn = smoothstep(progress / 0.03);
-            overlay.style.opacity = fadeIn.toFixed(3);
-
-            // Настоящий лист растёт из своего угла и растворяется,
-            // когда плоский зелёный силуэт уже закрыл экран.
-            if (growLeaf) {
-                const w = heroLeaf.offsetWidth || leafRect.width;
-                const h = heroLeaf.offsetHeight || leafRect.height;
-                growLeaf.style.display = 'block';
-                growLeaf.style.width = `${w}px`;
-                growLeaf.style.height = `${h}px`;
-                growLeaf.style.left = `${cx - w / 2}px`;
-                growLeaf.style.top = `${cy - h / 2}px`;
-                growLeaf.style.transform = `rotate(45deg) scale(${scale})`;
-                const growFade = 1 - smoothstep((progress - 0.7) / 0.15);
-                growLeaf.style.opacity = Math.min(fadeIn, growFade).toFixed(3);
-            }
-
-            if (aboutGrid) {
-                // About проявляется только после того, как лист закрыл экран.
-                const content = smoothstep((progress - 0.8) / 0.18);
-                aboutGrid.style.opacity = content.toFixed(3);
-            }
+            // Пока идёт первый этап, About не показываем.
+            if (aboutGrid) aboutGrid.style.opacity = '0';
         }
 
         function requestReveal() {

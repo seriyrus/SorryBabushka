@@ -499,12 +499,12 @@ html.scroll-effects-on footer {
     background-color: var(--color-palm);
 }
 
-/* Зелёный фон: на этапе 2 проявляется ПОВЕРХ увеличенного листа
-   и полностью перекрывает его — в конце остаётся ровный зелёный фон. */
+/* Зелёный фон: на этапе 2 проявляется ПОД увеличенным листом,
+   заполняя просветы между его перьями, а затем лист плавно истаивает. */
 .leaf-reveal {
     position: fixed;
     inset: 0;
-    z-index: 82;
+    z-index: 80;
     display: none;
     background-color: var(--color-palm);
     pointer-events: none;
